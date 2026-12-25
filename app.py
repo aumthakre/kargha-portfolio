@@ -7,7 +7,9 @@ from flask import Flask, abort, flash, g, redirect, render_template, request, se
 
 app = Flask(__name__, instance_relative_config=True)
 app.config.update(SECRET_KEY=os.environ.get("SECRET_KEY", secrets.token_hex(32)), DATABASE=os.environ.get("DATABASE", str(Path(app.instance_path) / "studio.sqlite3")))
-Path(app.instance_path).mkdir(parents=True, exist_ok=True)
+HOSTED = bool(os.environ.get("VERCEL")) or os.environ.get("LOCAL_DEMO") != "1"
+if not HOSTED:
+    Path(app.instance_path).mkdir(parents=True, exist_ok=True)
 
 def db():
     if "db" not in g:
@@ -32,6 +34,10 @@ def init_db():
 
 @app.before_request
 def prepare():
+    if HOSTED:
+        if request.path == "/enquire" or request.path.startswith("/studio/"):
+            abort(404)
+        return
     init_db()
     session.setdefault("csrf", secrets.token_urlsafe(32))
 
@@ -41,7 +47,7 @@ def check_csrf():
 
 @app.get("/")
 def home():
-    return render_template("index.html", old=session.pop("old", {}))
+    return render_template("index.html", old=session.pop("old", {}) if not HOSTED else {}, hosted=HOSTED)
 
 @app.post("/enquire")
 def enquire():

@@ -111,13 +111,17 @@
       <div class="contact-copy">
         <p class="eyebrow">03 / GET IN TOUCH</p>
         <h2>Have an idea<br><em>in the making?</em></h2>
-        <p>Tell us a little about your project. This portfolio demo stores enquiries locally; it does not send an email.
+        <p>{% if hosted %}This is a portfolio preview. Online enquiries are not available.{% else %}Tell us a little about your project. This portfolio demo stores enquiries locally; it does not send an email.{% endif %}
         </p>
         <div class="contact-note"><span>✳</span>
           <p>A good place to start<br><strong>is with a hello.</strong></p>
         </div>
       </div>
       <div class="form-panel">
+        {% if hosted %}
+        <div class="form-title"><div><p class="eyebrow">PORTFOLIO PREVIEW</p><h3>Enquiries are unavailable online</h3></div></div>
+        <p>This concept site does not accept or send messages.</p>
+        {% else %}
         <div class="form-title">
           <div>
             <p class="eyebrow">PROJECT ENQUIRY</p>
@@ -147,6 +151,7 @@
             <p>Saved to this device only.<br>No message is sent externally.</p>
           </div>
         </form>
+        {% endif %}
       </div>
     </section>
   </main>
@@ -154,8 +159,8 @@
     <div class="wrap footer-grid"><a class="brand light" href="#top"><span
           class="brand-mark">K</span><span>KARGHA<small>TEXTILE STUDIO</small></span></a>
       <p>A fictional studio concept.<br>Made to showcase thoughtful digital craft.</p>
-      <div><a href="#work">Collections</a><a href="#approach">Approach</a><a href="#contact">Contact</a><a
-          href="{{ url_for('inquiries') }}">Demo inbox ↗</a></div>
+      <div><a href="#work">Collections</a><a href="#approach">Approach</a><a href="#contact">Contact</a>{% if not hosted %}<a
+          href="{{ url_for('inquiries') }}">Demo inbox ↗</a>{% endif %}</div>
     </div>
     <div class="wrap footer-bottom"><span>© KARGHA STUDIO CONCEPT</span><span>MADE IN INDIA, IMAGINED FOR
         EVERYWHERE</span><a href="#top">BACK TO TOP ↑</a></div>
