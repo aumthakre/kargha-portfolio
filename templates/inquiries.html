@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Demo inbox — Kargha</title>
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="demo-bar">LOCAL DEMO <span>•</span> This inbox has no authentication and is not suitable for public
+        deployment</div>
+    <header class="header wrap"><a class="brand" href="{{ url_for('home') }}"><span
+                class="brand-mark">K</span><span>KARGHA<small>TEXTILE STUDIO</small></span></a><a class="header-cta"
+            href="{{ url_for('home') }}">← Back to the site</a></header>
+    <main class="wrap inbox">
+        <p class="eyebrow">STUDIO / LOCAL DEMO</p>
+        <h1>Enquiry <em>inbox.</em></h1>
+        <p class="inbox-intro">Enquiries submitted on this device appear here. No emails are sent. Times are UTC.</p>
+        {% if inquiries %}<p class="eyebrow">{{ inquiries|length }} {{ 'ENQUIRY' if inquiries|length == 1 else
+            'ENQUIRIES' }}</p>{% for item in inquiries %}
+        <article class="inquiry">
+            <div class="inquiry-head">
+                <div>
+                    <p class="eyebrow">{{ item.interest }}</p>
+                    <h2>{{ item.name }}</h2>
+                    <p class="meta">{{ item.email }}{% if item.company %} · {{ item.company }}{% endif %}<br>{{
+                        item.created_at }} UTC · #{{ item.id }}</p>
+                </div><span class="badge">{{ item.status|upper }}</span>
+            </div>
+            <p>{{ item.message }}</p>{% if item.status == 'New' %}<form
+                action="{{ url_for('review', inquiry_id=item.id) }}" method="post"><input type="hidden" name="csrf"
+                    value="{{ session.csrf }}"><button class="button dark" type="submit">Mark reviewed
+                    <span>✓</span></button></form>{% endif %}
+        </article>
+        {% endfor %}{% else %}<div class="empty"><strong>No enquiries yet.</strong><br>Try the project enquiry form on
+            the site to see one here.</div>{% endif %}
+    </main>
+</body>
+
+</html>
